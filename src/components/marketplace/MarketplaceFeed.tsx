@@ -6,8 +6,8 @@ import dynamic from "next/dynamic";
 import { Listing, SearchFilters } from "@/lib/types";
 import { MarketplaceService } from "@/lib/data/marketplace-service";
 import { ListingCard } from "./ListingCard";
-import { MinimalFilterBarSkeleton, ListingCardSkeleton } from "./ListingSkeletons";
-import { RotateCcw, HeartHandshake, Loader2 } from "lucide-react";
+import { MinimalFilterBarSkeleton, FeedGridSkeleton } from "./ListingSkeletons";
+import { RotateCcw, SearchX, Loader2 } from "lucide-react";
 
 // React Lazy Load FilterBar to reduce initial bundle and speed up page load
 const FilterBar = dynamic(
@@ -75,7 +75,7 @@ export function MarketplaceFeed({ initialListings, initialFilters }: Marketplace
 
   return (
     <div className="space-y-6">
-      {/* Lazy-Loaded Minimal Filter Bar */}
+      {/* Lazy-Loaded Filter Bar */}
       <FilterBar
         filters={filters}
         onFilterChange={handleFilterChange}
@@ -84,39 +84,45 @@ export function MarketplaceFeed({ initialListings, initialFilters }: Marketplace
 
       {/* Loading state */}
       {loading && (
-        <div className="flex items-center justify-center py-10 text-slate-500 gap-2.5">
-          <Loader2 className="w-5 h-5 animate-spin text-emerald-700" />
-          <span className="text-sm font-semibold">Hinahanap ang mga baboy...</span>
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 text-slate-500 text-sm font-medium">
+            <Loader2 className="w-4 h-4 animate-spin text-brand-700" />
+            <span>Hinahanap ang mga baboy...</span>
+          </div>
+          <FeedGridSkeleton count={6} />
         </div>
       )}
 
-      {/* Minimalist 3-Column Grid for Parents */}
+      {/* Responsive Listing Grid */}
       {!loading && listings.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {listings.map((item) => (
             <ListingCard key={item.id} listing={item} />
           ))}
         </div>
       )}
 
-      {/* Friendly Empty State */}
+      {/* Clean Empty State */}
       {!loading && listings.length === 0 && (
-        <div className="bg-white rounded-3xl border border-dashed border-slate-300 p-10 sm:p-14 text-center max-w-md mx-auto my-8 space-y-4">
-          <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto text-2xl">
-            🐷
+        <div className="bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 text-center max-w-md mx-auto my-8 space-y-4">
+          <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 flex items-center justify-center mx-auto">
+            <SearchX className="w-6 h-6" aria-hidden="true" />
           </div>
-          <h3 className="text-lg font-bold text-slate-900">
-            Walang Nakitang Baboy sa Kategoryang Ito
-          </h3>
-          <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
-            Maaaring pumili ng ibang probinsya o i-click ang &quot;Tingnan Lahat&quot; para makita ang iba pang mga post mula sa mga lokal na hog raisers.
-          </p>
+          <div className="space-y-1.5">
+            <h3 className="text-lg font-bold text-slate-900">
+              Walang nakitang baboy sa filter na ito
+            </h3>
+            <p className="text-sm text-slate-500 leading-relaxed">
+              Subukang pumili ng ibang probinsya o i-reset ang mga filter upang makita ang lahat ng available na baboy.
+            </p>
+          </div>
           <button
+            type="button"
             onClick={() => handleFilterChange({})}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold rounded-2xl transition"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold rounded-lg transition-colors duration-150"
           >
-            <RotateCcw className="w-4 h-4" />
-            <span>Tingnan ang Lahat ng Baboy</span>
+            <RotateCcw className="w-4 h-4" aria-hidden="true" />
+            <span>Tingnan ang Lahat</span>
           </button>
         </div>
       )}

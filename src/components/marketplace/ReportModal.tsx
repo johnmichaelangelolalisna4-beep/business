@@ -11,7 +11,7 @@ interface ReportModalProps {
 }
 
 export function ReportModal({ listing, onClose }: ReportModalProps) {
-  const [reason, setReason] = useState("Sold already / Hindi na available");
+  const [reason, setReason] = useState("Nabenta na (Sold already) pero nakapost pa rin");
   const [details, setDetails] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -41,44 +41,60 @@ export function ReportModal({ listing, onClose }: ReportModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-100 overflow-hidden relative animate-in zoom-in-95 duration-200">
-        <div className="bg-amber-600 text-white p-5 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5 text-amber-200" />
-            <h3 className="text-base font-bold">I-report ang Listing na Ito</h3>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="report-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50"
+    >
+      <div className="bg-white w-full max-w-md rounded-2xl border border-slate-200 overflow-hidden relative max-h-[90vh] flex flex-col">
+        {/* Clean Light Header */}
+        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-4 h-4" />
+            </div>
+            <h3 id="report-modal-title" className="text-base font-bold text-slate-900">
+              I-report ang Listing
+            </h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 text-amber-200 hover:text-white rounded-full hover:bg-amber-700"
+            aria-label="Isara"
+            className="w-11 h-11 inline-flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors duration-150"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-6 overflow-y-auto">
           {submitted ? (
-            <div className="py-6 text-center space-y-2">
-              <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-              <h4 className="text-base font-bold text-slate-900">Salamat sa iyong ulat!</h4>
-              <p className="text-xs text-slate-600">
-                Susuriin ito ng aming moderation team upang mapanatiling ligtas at malinis ang BaboyHub.
+            <div className="py-6 text-center space-y-3">
+              <div className="w-12 h-12 rounded-xl bg-brand-50 border border-brand-200 text-brand-700 flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-6 h-6" />
+              </div>
+              <h4 className="text-base font-bold text-slate-900">
+                Salamat sa iyong ulat
+              </h4>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Susuriin ito ng aming moderation team upang mapanatiling ligtas ang BaboyHub.
               </p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <p className="text-xs text-slate-600">
-                Pakipili ang dahilan kung bakit mo nais i-report ang: <br />
-                <strong className="text-slate-900">{listing.title}</strong>
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Piliin ang dahilan ng pag-report para sa:{" "}
+                <strong className="font-semibold text-slate-900">{listing.title}</strong>
               </p>
 
               <div className="space-y-2">
                 {reasons.map((r) => (
                   <label
                     key={r}
-                    className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs cursor-pointer transition ${
+                    className={`min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-lg border text-sm cursor-pointer transition-colors duration-150 ${
                       reason === r
-                        ? "border-amber-500 bg-amber-50/50 text-amber-950 font-semibold"
+                        ? "border-brand-700 bg-brand-50/50 text-slate-900 font-medium"
                         : "border-slate-200 hover:bg-slate-50 text-slate-700"
                     }`}
                   >
@@ -88,23 +104,27 @@ export function ReportModal({ listing, onClose }: ReportModalProps) {
                       value={r}
                       checked={reason === r}
                       onChange={(e) => setReason(e.target.value)}
-                      className="text-amber-600 focus:ring-amber-500"
+                      className="text-brand-700 focus:ring-brand-700 border-slate-300"
                     />
-                    <span>{r}</span>
+                    <span className="leading-snug">{r}</span>
                   </label>
                 ))}
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Karagdagang Paliwanag (Opsyonal):
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="report-details"
+                  className="block text-xs font-semibold text-slate-700"
+                >
+                  Karagdagang Paliwanag (Opsyonal)
                 </label>
                 <textarea
+                  id="report-details"
                   rows={2}
                   value={details}
                   onChange={(e) => setDetails(e.target.value)}
                   placeholder="Magbigay ng dagdag na detalye..."
-                  className="w-full text-xs p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-amber-500 outline-none resize-none"
+                  className="w-full text-sm p-3 bg-[#FAFAFA] border border-slate-200 rounded-lg focus:bg-white focus:border-brand-700 focus:ring-0 resize-none"
                 />
               </div>
 
@@ -112,14 +132,14 @@ export function ReportModal({ listing, onClose }: ReportModalProps) {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+                  className="min-h-[44px] px-4 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors duration-150"
                 >
                   Kanselahin
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl transition shadow-sm disabled:opacity-50"
+                  className="min-h-[44px] px-5 bg-rose-700 hover:bg-rose-800 text-white text-sm font-semibold rounded-lg transition-colors duration-150 disabled:opacity-50"
                 >
                   {isSubmitting ? "Ipinapadala..." : "Isumite ang Ulat"}
                 </button>

@@ -24,11 +24,12 @@ export function ReportModalTrigger({ listing }: Props) {
   return (
     <>
       <button
+        type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 font-semibold transition"
+        className="min-h-[44px] inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-semibold border border-slate-200 hover:border-rose-200 transition-colors duration-150"
       >
-        <AlertTriangle className="w-3.5 h-3.5 text-slate-400 group-hover:text-rose-600" />
-        I-report ang Ad
+        <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <span>I-report ang Ad</span>
       </button>
 
       {open && <ReportModal listing={listing} onClose={() => setOpen(false)} />}

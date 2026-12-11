@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -17,10 +17,17 @@ const inter = Inter({
   display: "swap",
 });
 
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-plus-jakarta",
+  weight: ["500", "600", "700", "800"],
+  display: "swap",
+});
+
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://baboyhub.ph";
 
 export const viewport: Viewport = {
-  themeColor: "#15803d",
+  themeColor: "#047857",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -111,16 +118,16 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="tl-PH" className={`${inter.variable} antialiased`}>
+    <html lang="tl-PH" className={`${inter.variable} ${plusJakarta.variable} antialiased`}>
       <head>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrg) }}
         />
       </head>
-      <body className="min-h-screen flex flex-col font-sans bg-slate-50 text-slate-900 selection:bg-brand-100 selection:text-brand-900">
+      <body className="min-h-screen flex flex-col font-sans bg-[#FAFAFA] text-slate-900 selection:bg-brand-100 selection:text-brand-900">
         <Navbar />
-        <main className="flex-1 pb-16 md:pb-0">{children}</main>
+        <main className="flex-1 pb-20 md:pb-0">{children}</main>
         <Footer />
         <MobileBottomNav />
         <PWAInstaller />

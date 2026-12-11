@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Listing } from "@/lib/types";
-import { MessageSquare } from "lucide-react";
+import { PhoneCall } from "lucide-react";
 import dynamic from "next/dynamic";
 import { ModalLoadingFallback } from "@/components/marketplace/ListingSkeletons";
 
@@ -24,11 +24,12 @@ export function ContactModalTrigger({ listing }: Props) {
   return (
     <>
       <button
+        type="button"
         onClick={() => setOpen(true)}
-        className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 active:scale-98 text-white font-bold text-sm shadow-md shadow-brand-600/25 transition"
+        className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-semibold text-sm transition-colors duration-150"
       >
-        <MessageSquare className="w-4 h-4" />
-        Kontakin ang Seller (Chat / Tawag)
+        <PhoneCall className="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span>Kontakin ang Seller (Tawag / Chat)</span>
       </button>
 
       {open && <ContactModal listing={listing} onClose={() => setOpen(false)} />}

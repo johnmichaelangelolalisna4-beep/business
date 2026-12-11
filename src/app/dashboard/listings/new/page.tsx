@@ -10,15 +10,7 @@ import {
   HogCategory,
 } from "@/lib/types";
 import { slugify, compressImage } from "@/lib/utils";
-import {
-  Upload,
-  X,
-  PlusCircle,
-  Image as ImageIcon,
-  CheckCircle,
-  ArrowLeft,
-  Sparkles,
-} from "lucide-react";
+import { Upload, X, Plus, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 export default function CreateListingPage() {
@@ -37,7 +29,9 @@ export default function CreateListingPage() {
   const [barangay, setBarangay] = useState<string>("Sabang");
   const [description, setDescription] = useState("");
   const [isVaccinated, setIsVaccinated] = useState<boolean>(true);
-  const [vaccineDetails, setVaccineDetails] = useState("Iron shots, Hog Cholera, Dewormed");
+  const [vaccineDetails, setVaccineDetails] = useState(
+    "Iron shots, Hog Cholera, Dewormed"
+  );
 
   const [images, setImages] = useState<string[]>([
     "https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=1000&q=80",
@@ -55,7 +49,6 @@ export default function CreateListingPage() {
       const newImages: string[] = [];
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        // Client-side compression before storing / upload
         const compressedBase64 = await compressImage(file, 1200, 0.82);
         newImages.push(compressedBase64);
       }
@@ -102,9 +95,12 @@ export default function CreateListingPage() {
         is_vaccinated: isVaccinated,
         vaccine_details: vaccineDetails,
         status: "available",
-        images: images.length > 0 ? images : [
-          "https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=1000&q=80"
-        ],
+        images:
+          images.length > 0
+            ? images
+            : [
+                "https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=1000&q=80",
+              ],
       });
 
       router.push(`/listings/${created.slug}`);
@@ -116,311 +112,370 @@ export default function CreateListingPage() {
     }
   };
 
+  const inputClass =
+    "w-full h-11 px-3.5 text-sm bg-[#FAFAFA] hover:bg-slate-100/70 focus:bg-white border border-slate-200 rounded-lg focus:border-brand-700 focus:ring-0 text-slate-900 placeholder:text-slate-400 transition-colors duration-150";
+
   return (
-    <div className="min-h-screen bg-slate-50 py-8">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6">
-        <div className="mb-6 flex items-center justify-between">
+    <div className="min-h-screen bg-[#FAFAFA] py-6 sm:py-10">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-6">
+        {/* Top Bar */}
+        <div className="flex items-center justify-between gap-4">
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-brand-700"
+            className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors duration-150"
           >
-            <ArrowLeft className="w-4 h-4" /> Bumalik sa Dashboard
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Bumalik sa Dashboard</span>
           </Link>
-          <span className="text-xs text-brand-700 bg-brand-50 px-3 py-1 rounded-full font-bold border border-brand-200">
+          <span className="text-xs font-semibold text-brand-800 bg-brand-50 border border-brand-200 px-2.5 py-1 rounded-md">
             Libreng Mag-post
           </span>
         </div>
 
-        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-card">
-          <div className="mb-8">
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-              Magbenta ng Baboy o Biik (Post an Ad)
+        {/* Form Container */}
+        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200">
+          <div className="pb-6 border-b border-slate-200 space-y-1">
+            <h1 className="font-display text-2xl font-bold text-slate-900 tracking-[-0.02em]">
+              Magbenta ng Baboy o Biik
             </h1>
-            <p className="text-xs text-slate-500 mt-1">
-              I-fill up ang impormasyon sa ibaba upang makita agad ng libu-libong buyers sa buong Pilipinas.
+            <p className="text-sm text-slate-500">
+              Punan ang detalye sa ibaba upang makita agad ng mga mamimili sa inyong probinsya.
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6 text-xs sm:text-sm">
-            {/* Title */}
-            <div>
-              <label className="block font-bold text-slate-800 mb-1.5">
-                Pamagat ng Post (Title) *
-              </label>
-              <input
-                type="text"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Hal. High Grade Landrace Piglets (Biik) - Malalakas Kumain"
-                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-slate-900 font-medium"
-              />
-            </div>
+          <form onSubmit={handleSubmit} className="pt-6 space-y-8">
+            {/* Section 1: Basic Info & Photos */}
+            <div className="space-y-5">
+              <div>
+                <label
+                  htmlFor="listing-title"
+                  className="block text-sm font-semibold text-slate-800 mb-1.5"
+                >
+                  Pamagat ng Post *
+                </label>
+                <input
+                  id="listing-title"
+                  type="text"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Hal. High Grade Landrace Piglets (Biik) - Malalakas Kumain"
+                  className={inputClass}
+                />
+              </div>
 
-            {/* Photos Upload with Compression */}
-            <div>
-              <label className="block font-bold text-slate-800 mb-1.5">
-                Mga Litrato ng Baboy / Kulungan (Photos)
-              </label>
-              <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                {images.map((img, idx) => (
-                  <div
-                    key={idx}
-                    className="relative aspect-square rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 group"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={img} alt="Uploaded preview" className="w-full h-full object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => removeImage(idx)}
-                      className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center transition"
-                      aria-label="Tanggalin ang litrato"
+              <div>
+                <span className="block text-sm font-semibold text-slate-800 mb-1.5">
+                  Mga Litrato ng Baboy / Kulungan
+                </span>
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                  {images.map((img, idx) => (
+                    <div
+                      key={idx}
+                      className="relative aspect-square rounded-xl overflow-hidden bg-slate-100 border border-slate-200"
                     >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={img}
+                        alt={`Uploaded preview ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeImage(idx)}
+                        className="absolute top-1.5 right-1.5 w-8 h-8 rounded-lg bg-[#0F172A]/80 hover:bg-[#0F172A] text-white inline-flex items-center justify-center transition-colors duration-150"
+                        aria-label="Tanggalin ang litrato"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
 
-                <label className="border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-2xl aspect-square flex flex-col items-center justify-center cursor-pointer hover:bg-brand-50/50 transition p-2 text-center text-slate-500">
-                  <Upload className="w-6 h-6 text-brand-600 mb-1" />
-                  <span className="text-[11px] font-bold text-slate-700">Magdagdag</span>
-                  <span className="text-[9px] text-slate-400">Auto-compressed</span>
+                  <label className="border border-dashed border-slate-300 hover:border-brand-700 rounded-xl aspect-square flex flex-col items-center justify-center cursor-pointer bg-[#FAFAFA] hover:bg-brand-50/40 transition-colors duration-150 p-2 text-center">
+                    <Upload className="w-5 h-5 text-brand-700 mb-1.5" aria-hidden="true" />
+                    <span className="text-xs font-semibold text-slate-800">Magdagdag</span>
+                    <span className="text-[11px] text-slate-400">Auto-compressed</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleImageUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+                {uploading && (
+                  <p className="text-xs text-brand-700 font-medium mt-2">
+                    Kino-compress ang litrato para sa mabilis na pag-load...
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Section 2: Specs & Pricing */}
+            <div className="pt-6 border-t border-slate-200 space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="listing-category"
+                    className="block text-sm font-semibold text-slate-800 mb-1.5"
+                  >
+                    Uri ng Baboy *
+                  </label>
+                  <select
+                    id="listing-category"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value as HogCategory)}
+                    className={inputClass}
+                  >
+                    {HOG_CATEGORIES.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.tagalog} ({cat.label})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="listing-breed"
+                    className="block text-sm font-semibold text-slate-800 mb-1.5"
+                  >
+                    Lahi (Breed) *
+                  </label>
+                  <select
+                    id="listing-breed"
+                    value={breed}
+                    onChange={(e) => setBreed(e.target.value)}
+                    className={inputClass}
+                  >
+                    {POPULAR_BREEDS.filter((b) => b !== "All Breeds").map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label
+                    htmlFor="listing-weight"
+                    className="block text-sm font-semibold text-slate-800 mb-1.5"
+                  >
+                    Timbang (kg) *
+                  </label>
                   <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={handleImageUpload}
-                    className="hidden"
+                    id="listing-weight"
+                    type="number"
+                    step="0.5"
+                    required
+                    value={weightKg}
+                    onChange={(e) => setWeightKg(Number(e.target.value))}
+                    placeholder="14"
+                    className={`${inputClass} tabular-nums`}
                   />
-                </label>
-              </div>
-              {uploading && (
-                <p className="text-xs text-brand-600 mt-2 animate-pulse">
-                  Kasalukuyang kino-compress ang litrato para sa mabilis na pag-load...
-                </p>
-              )}
-            </div>
+                </div>
 
-            {/* Category & Breed */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block font-bold text-slate-800 mb-1.5">
-                  Uri ng Baboy (Category) *
-                </label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value as HogCategory)}
-                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 outline-none text-slate-800 font-medium"
-                >
-                  {HOG_CATEGORIES.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.tagalog} ({cat.label})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-800 mb-1.5">
-                  Lahi (Breed) *
-                </label>
-                <select
-                  value={breed}
-                  onChange={(e) => setBreed(e.target.value)}
-                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 outline-none text-slate-800 font-medium"
-                >
-                  {POPULAR_BREEDS.filter((b) => b !== "All Breeds").map((b) => (
-                    <option key={b} value={b}>
-                      {b}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Weight, Age, Quantity */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label className="block font-bold text-slate-800 mb-1.5">
-                  Timbang (kilos/kg) *
-                </label>
-                <input
-                  type="number"
-                  step="0.5"
-                  required
-                  value={weightKg}
-                  onChange={(e) => setWeightKg(Number(e.target.value))}
-                  placeholder="Hal. 14"
-                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 outline-none text-slate-800"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-800 mb-1.5">
-                  Edad (linggo / weeks) *
-                </label>
-                <input
-                  type="number"
-                  required
-                  value={ageWeeks}
-                  onChange={(e) => setAgeWeeks(Number(e.target.value))}
-                  placeholder="Hal. 6"
-                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 outline-none text-slate-800"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-800 mb-1.5">
-                  Dami ng Ulo (Quantity) *
-                </label>
-                <input
-                  type="number"
-                  required
-                  value={quantity}
-                  onChange={(e) => setQuantity(Number(e.target.value))}
-                  placeholder="Hal. 10"
-                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 outline-none text-slate-800"
-                />
-              </div>
-            </div>
-
-            {/* Price & Negotiable */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block font-bold text-slate-800 mb-1.5">
-                  Presyo bawat Ulo (₱ PHP) *
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-3 text-slate-500 font-bold">₱</span>
+                <div>
+                  <label
+                    htmlFor="listing-age"
+                    className="block text-sm font-semibold text-slate-800 mb-1.5"
+                  >
+                    Edad (weeks) *
+                  </label>
                   <input
+                    id="listing-age"
                     type="number"
                     required
-                    value={price}
-                    onChange={(e) => setPrice(Number(e.target.value))}
-                    placeholder="3200"
-                    className="w-full pl-8 p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 outline-none text-slate-800 font-bold"
+                    value={ageWeeks}
+                    onChange={(e) => setAgeWeeks(Number(e.target.value))}
+                    placeholder="6"
+                    className={`${inputClass} tabular-nums`}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="listing-qty"
+                    className="block text-sm font-semibold text-slate-800 mb-1.5"
+                  >
+                    Dami ng Ulo *
+                  </label>
+                  <input
+                    id="listing-qty"
+                    type="number"
+                    required
+                    value={quantity}
+                    onChange={(e) => setQuantity(Number(e.target.value))}
+                    placeholder="10"
+                    className={`${inputClass} tabular-nums`}
                   />
                 </div>
               </div>
 
-              <div className="flex items-center pt-6">
-                <label className="flex items-center gap-2 cursor-pointer font-semibold text-slate-800">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                <div>
+                  <label
+                    htmlFor="listing-price"
+                    className="block text-sm font-semibold text-slate-800 mb-1.5"
+                  >
+                    Presyo bawat Ulo (PHP) *
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-semibold text-sm">
+                      &#8369;
+                    </span>
+                    <input
+                      id="listing-price"
+                      type="number"
+                      required
+                      value={price}
+                      onChange={(e) => setPrice(Number(e.target.value))}
+                      placeholder="3200"
+                      className={`${inputClass} pl-8 font-semibold tabular-nums`}
+                    />
+                  </div>
+                </div>
+
+                <label className="min-h-[44px] flex items-center gap-2.5 px-3.5 rounded-lg border border-slate-200 bg-[#FAFAFA] cursor-pointer text-sm font-medium text-slate-800">
                   <input
                     type="checkbox"
                     checked={negotiable}
                     onChange={(e) => setNegotiable(e.target.checked)}
-                    className="w-4 h-4 text-brand-600 rounded focus:ring-brand-500"
+                    className="w-4 h-4 text-brand-700 rounded border-slate-300 focus:ring-brand-700"
                   />
                   <span>Negotiable (Maaari pang tawaran)</span>
                 </label>
               </div>
             </div>
 
-            {/* Location (Province, City, Barangay) */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label className="block font-bold text-slate-800 mb-1.5">
-                  Probinsya (Province) *
-                </label>
-                <select
-                  value={province}
-                  onChange={(e) => setProvince(e.target.value)}
-                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 outline-none text-slate-800 font-medium"
-                >
-                  {MAJOR_PROVINCES.filter((p) => p !== "All Provinces").map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-800 mb-1.5">
-                  Bayan o Lungsod (City) *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  placeholder="Hal. Lipa City"
-                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 outline-none text-slate-800"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-800 mb-1.5">
-                  Barangay (Opsyonal)
-                </label>
-                <input
-                  type="text"
-                  value={barangay}
-                  onChange={(e) => setBarangay(e.target.value)}
-                  placeholder="Hal. Sabang"
-                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 outline-none text-slate-800"
-                />
-              </div>
-            </div>
-
-            {/* Description */}
-            <div>
-              <label className="block font-bold text-slate-800 mb-1.5">
-                Buong Paliwanag at Kalagayan ng Baboy (Description) *
-              </label>
-              <textarea
-                rows={4}
-                required
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Ilarawan ang lakas kumain, pagkain na binibigay (commercial feed, azolla, darak), kasaysayan ng kulungan, at mga tuntunin sa pickup o delivery..."
-                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 outline-none text-slate-800 leading-relaxed"
-              />
-            </div>
-
-            {/* Vaccination & Health */}
-            <div className="bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200 space-y-3">
-              <label className="flex items-center gap-2 cursor-pointer font-bold text-emerald-950">
-                <input
-                  type="checkbox"
-                  checked={isVaccinated}
-                  onChange={(e) => setIsVaccinated(e.target.checked)}
-                  className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500"
-                />
-                <span>May kumpletong bakuna at deworming</span>
-              </label>
-
-              {isVaccinated && (
+            {/* Section 3: Location, Description & Health */}
+            <div className="pt-6 border-t border-slate-200 space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block font-medium text-emerald-900 text-xs mb-1">
-                    Tala ng Bakuna / Gamot:
+                  <label
+                    htmlFor="listing-province"
+                    className="block text-sm font-semibold text-slate-800 mb-1.5"
+                  >
+                    Probinsya *
+                  </label>
+                  <select
+                    id="listing-province"
+                    value={province}
+                    onChange={(e) => setProvince(e.target.value)}
+                    className={inputClass}
+                  >
+                    {MAJOR_PROVINCES.filter((p) => p !== "All Provinces").map((p) => (
+                      <option key={p} value={p}>
+                        {p}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="listing-city"
+                    className="block text-sm font-semibold text-slate-800 mb-1.5"
+                  >
+                    Bayan o Lungsod *
                   </label>
                   <input
+                    id="listing-city"
                     type="text"
-                    value={vaccineDetails}
-                    onChange={(e) => setVaccineDetails(e.target.value)}
-                    placeholder="Hal. Iron shots, Hog Cholera, Dewormed, Vitamins"
-                    className="w-full p-2.5 bg-white border border-emerald-300 rounded-xl text-xs text-slate-800 outline-none"
+                    required
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder="Hal. Lipa City"
+                    className={inputClass}
                   />
                 </div>
-              )}
+
+                <div>
+                  <label
+                    htmlFor="listing-barangay"
+                    className="block text-sm font-semibold text-slate-800 mb-1.5"
+                  >
+                    Barangay (Opsyonal)
+                  </label>
+                  <input
+                    id="listing-barangay"
+                    type="text"
+                    value={barangay}
+                    onChange={(e) => setBarangay(e.target.value)}
+                    placeholder="Hal. Sabang"
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="listing-description"
+                  className="block text-sm font-semibold text-slate-800 mb-1.5"
+                >
+                  Buong Paliwanag at Kalagayan ng Baboy *
+                </label>
+                <textarea
+                  id="listing-description"
+                  rows={4}
+                  required
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Ilarawan ang lakas kumain, uri ng pakain, kasaysayan ng kulungan, at tuntunin sa pickup o delivery..."
+                  className="w-full p-3.5 text-sm bg-[#FAFAFA] hover:bg-slate-100/70 focus:bg-white border border-slate-200 rounded-lg focus:border-brand-700 focus:ring-0 text-slate-900 placeholder:text-slate-400 leading-relaxed transition-colors duration-150"
+                />
+              </div>
+
+              <div className="bg-brand-50/60 p-4 rounded-xl border border-brand-200 space-y-3">
+                <label className="min-h-[36px] flex items-center gap-2.5 cursor-pointer text-sm font-semibold text-brand-950">
+                  <input
+                    type="checkbox"
+                    checked={isVaccinated}
+                    onChange={(e) => setIsVaccinated(e.target.checked)}
+                    className="w-4 h-4 text-brand-700 rounded border-brand-300 focus:ring-brand-700"
+                  />
+                  <span>May kumpletong bakuna at deworming</span>
+                </label>
+
+                {isVaccinated && (
+                  <div>
+                    <label
+                      htmlFor="vaccine-details"
+                      className="block text-xs font-medium text-brand-900 mb-1.5"
+                    >
+                      Tala ng Bakuna / Gamot
+                    </label>
+                    <input
+                      id="vaccine-details"
+                      type="text"
+                      value={vaccineDetails}
+                      onChange={(e) => setVaccineDetails(e.target.value)}
+                      placeholder="Hal. Iron shots, Hog Cholera, Dewormed, Vitamins"
+                      className="w-full h-11 px-3.5 bg-white border border-brand-200 rounded-lg text-sm text-slate-800 focus:border-brand-700 focus:ring-0"
+                    />
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Submit Button */}
-            <div className="pt-4 flex items-center justify-end gap-3">
+            {/* Form Footer Actions */}
+            <div className="pt-6 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3">
               <Link
                 href="/dashboard"
-                className="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition"
+                className="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-300 transition-colors duration-150"
               >
                 Kanselahin
               </Link>
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white font-black shadow-lg shadow-brand-600/30 active:scale-95 transition disabled:opacity-50"
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-semibold text-sm transition-colors duration-150 disabled:opacity-50"
               >
-                <PlusCircle className="w-5 h-5" />
-                {submitting ? "Kasalukuyang Pino-post..." : "I-publish ang Post (Libre)"}
+                <Plus className="w-4 h-4" />
+                <span>{submitting ? "Pino-post..." : "I-publish ang Post (Libre)"}</span>
               </button>
             </div>
           </form>

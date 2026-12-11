@@ -1,98 +1,135 @@
 import Link from "next/link";
-import { ShieldCheck, HeartHandshake, PhoneCall, Award } from "lucide-react";
+import { ShieldCheck, PhoneCall, Award, ArrowUpRight } from "lucide-react";
 
 export function Footer() {
   const regions = [
-    { name: "Batangas", slug: "batangas", desc: "Pusod ng Hog Industry sa Calabarzon" },
-    { name: "Bulacan", slug: "bulacan", desc: "Sentro ng Commercial Swine Farms sa Central Luzon" },
-    { name: "Cebu", slug: "cebu", desc: "Kabisera ng Lechon at Native Pig Farming sa Visayas" },
-    { name: "Davao del Sur", slug: "davao", desc: "Genetics & Breeder Farms sa Mindanao" },
-    { name: "Pampanga", slug: "pampanga", desc: "Processed Meat & Livestock Hub" },
-    { name: "Bukidnon", slug: "bukidnon", desc: "Highland Free-Range & Organic Piggery" },
-    { name: "Iloilo", slug: "iloilo", desc: "Western Visayas Hog Trade & Piglets" },
-    { name: "Camarines Sur", slug: "bicol", desc: "Bicol Region Native & Commercial Swine" },
+    { name: "Batangas", slug: "batangas", desc: "Calabarzon Hog Industry" },
+    { name: "Bulacan", slug: "bulacan", desc: "Central Luzon Commercial Farms" },
+    { name: "Cebu", slug: "cebu", desc: "Visayas Lechon & Native Pigs" },
+    { name: "Davao del Sur", slug: "davao", desc: "Mindanao Breeder Genetics" },
+    { name: "Pampanga", slug: "pampanga", desc: "Meat & Livestock Trading" },
+    { name: "Bukidnon", slug: "bukidnon", desc: "Highland Organic Piggery" },
+    { name: "Iloilo", slug: "iloilo", desc: "Western Visayas Hog Trade" },
+    { name: "Camarines Sur", slug: "bicol", desc: "Bicol Native & Commercial" },
   ];
 
   return (
-    <footer className="bg-slate-900 text-slate-300 pt-12 pb-24 md:pb-12 border-t border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Trust Badges Bar */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pb-12 border-b border-slate-800 text-center md:text-left">
-          <div className="flex items-start gap-3.5 bg-slate-800/60 p-4 rounded-2xl border border-slate-800">
-            <div className="w-10 h-10 rounded-xl bg-brand-500/20 text-brand-400 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h4 className="text-sm font-bold text-white">Ligtas na Kalakalan</h4>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Direktang makipag-ugnayan sa verified hog raisers. Humingi ng Veterinary Health Certificate (VHC) bago ibiyahe.
+    <footer className="bg-[#0F172A] text-slate-300 border-t border-slate-800 pt-12 pb-28 md:pb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        {/* Asymmetric Top Grid: Brand Standards + Regional Directory */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10 border-b border-slate-800">
+          {/* Left 4 cols: Value & Biosecurity Standards */}
+          <div className="lg:col-span-4 space-y-6">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/icons/icon-192x192.png"
+                  alt="BaboyHub"
+                  className="w-7 h-7 rounded-md border border-slate-700"
+                />
+                <span className="font-display text-lg font-bold tracking-[-0.02em] text-white">
+                  BaboyHub Philippines
+                </span>
+              </div>
+              <p className="text-sm text-slate-400 leading-relaxed">
+                Direktang ugnayan ng mga backyard at commercial hog raisers sa buong Pilipinas. Walang komisyon at malinaw ang impormasyon.
               </p>
             </div>
+
+            <ul className="space-y-3 border-t border-slate-800 pt-5">
+              <li className="flex items-start gap-3">
+                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs font-semibold text-white">Ligtas na Kalakalan</p>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Laging humingi ng Veterinary Health Certificate (VHC) bago ibiyahe.
+                  </p>
+                </div>
+              </li>
+              <li className="flex items-start gap-3">
+                <PhoneCall className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs font-semibold text-white">Direktang Tawag o SMS</p>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Walang middleman fee—tawagan agad ang may-ari ng kulungan.
+                  </p>
+                </div>
+              </li>
+              <li className="flex items-start gap-3">
+                <Award className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs font-semibold text-white">Sari-saring Lahi</p>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Landrace, Large White, Duroc, Pietrain, at native Baboy Damo.
+                  </p>
+                </div>
+              </li>
+            </ul>
           </div>
 
-          <div className="flex items-start gap-3.5 bg-slate-800/60 p-4 rounded-2xl border border-slate-800">
-            <div className="w-10 h-10 rounded-xl bg-harvest-500/20 text-harvest-400 flex items-center justify-center shrink-0">
-              <PhoneCall className="w-5 h-5" />
+          {/* Right 8 cols: Regional Directory */}
+          <div id="regions" className="lg:col-span-8 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Baboy at Biik ayon sa Probinsya
+              </h2>
+              <span className="text-xs text-slate-500 tabular-nums">
+                {regions.length} pangunahing hub
+              </span>
             </div>
-            <div>
-              <h4 className="text-sm font-bold text-white">Direktang Tawag o SMS</h4>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Walang middleman fee. Tawagan o i-text agad ang nagmamay-ari ng babuyan gamit ang regular cellphone number.
-              </p>
-            </div>
-          </div>
 
-          <div className="flex items-start gap-3.5 bg-slate-800/60 p-4 rounded-2xl border border-slate-800">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-              <Award className="w-5 h-5" />
-            </div>
-            <div>
-              <h4 className="text-sm font-bold text-white">Magagandang Lahi</h4>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Pumili sa Landrace, Large White, Duroc, Pietrain, at masasarap na native Baboy Kalan / Baboy Damo.
-              </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              {regions.map((reg) => (
+                <Link
+                  key={reg.slug}
+                  href={`/pigs-for-sale/${reg.slug}`}
+                  className="group min-h-[68px] p-3.5 rounded-xl bg-slate-900/50 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 transition-colors duration-150 flex flex-col justify-between"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-white group-hover:text-emerald-400 transition-colors duration-150">
+                      {reg.name}
+                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-emerald-400 transition-colors duration-150 shrink-0" />
+                  </div>
+                  <span className="text-xs text-slate-400 line-clamp-1 mt-1">
+                    {reg.desc}
+                  </span>
+                </Link>
+              ))}
             </div>
           </div>
         </div>
 
-        {/* SEO Local Landing Pages Section */}
-        <div id="regions" className="py-8 border-b border-slate-800">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-200 mb-4 flex items-center gap-2">
-            <span>Baboy at Biik for Sale ayon sa Probinsya (Local SEO)</span>
-          </h3>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {regions.map((reg) => (
-              <Link
-                key={reg.slug}
-                href={`/pigs-for-sale/${reg.slug}`}
-                className="group p-3 rounded-xl bg-slate-800/40 hover:bg-slate-800 border border-slate-800 hover:border-brand-500/40 transition"
-              >
-                <span className="text-xs font-bold text-white group-hover:text-brand-400 transition block">
-                  Baboy for sale sa {reg.name} &rarr;
-                </span>
-                <span className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
-                  {reg.desc}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
+        {/* Bottom Legal & Navigation Row */}
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-slate-400">
+          <p className="tabular-nums">
+            &copy; {new Date().getFullYear()} BaboyHub Philippines. All rights reserved.
+          </p>
 
-        {/* Bottom copyright & attribution */}
-        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <div className="flex items-center gap-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icons/icon-192x192.png" alt="BaboyHub" className="w-5 h-5 rounded-md" />
-            <span>&copy; {new Date().getFullYear()} BaboyHub Philippines. All rights reserved.</span>
-          </div>
-
-          <div className="flex items-center gap-6">
-            <Link href="/" className="hover:text-slate-300">Home</Link>
-            <Link href="/dashboard/listings/new" className="hover:text-slate-300">Mag-post ng Ad</Link>
-            <Link href="/dashboard" className="hover:text-slate-300">Dashboard</Link>
-            <Link href="/admin" className="hover:text-slate-300">Moderation</Link>
-            <Link href="/offline" className="hover:text-slate-300">Offline Shell</Link>
-          </div>
+          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link href="/" className="py-1 hover:text-white transition-colors duration-150">
+              Home
+            </Link>
+            <Link href="/dashboard/listings/new" className="py-1 hover:text-white transition-colors duration-150">
+              Mag-post ng Ad
+            </Link>
+            <Link href="/dashboard" className="py-1 hover:text-white transition-colors duration-150">
+              Dashboard
+            </Link>
+            <Link href="/messages" className="py-1 hover:text-white transition-colors duration-150">
+              Mensahe
+            </Link>
+            <Link href="/admin" className="py-1 hover:text-white transition-colors duration-150">
+              Moderation
+            </Link>
+            <Link href="/auth/login" className="py-1 hover:text-white transition-colors duration-150">
+              Login
+            </Link>
+            <Link href="/offline" className="py-1 hover:text-white transition-colors duration-150">
+              Offline Shell
+            </Link>
+          </nav>
         </div>
       </div>
     </footer>

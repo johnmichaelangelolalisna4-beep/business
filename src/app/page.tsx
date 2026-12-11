@@ -5,13 +5,12 @@ import { SearchFilters } from "@/lib/types";
 import { FeedGridSkeleton } from "@/components/marketplace/ListingSkeletons";
 import Link from "next/link";
 import {
-  Heart,
-  ShieldCheck,
-  CheckCircle,
-  PlusCircle,
+  CheckCircle2,
+  Plus,
   Search,
+  ShieldCheck,
   PhoneCall,
-  Home,
+  MapPin,
 } from "lucide-react";
 
 // React Lazy Load MarketplaceFeed for fast initial page render
@@ -36,7 +35,10 @@ export default async function HomePage({ searchParams }: PageProps) {
   const maxPrice = searchParams.maxPrice ? Number(searchParams.maxPrice) : undefined;
   const minWeight = searchParams.minWeight ? Number(searchParams.minWeight) : undefined;
   const maxWeight = searchParams.maxWeight ? Number(searchParams.maxWeight) : undefined;
-  const sortBy = typeof searchParams.sortBy === "string" ? (searchParams.sortBy as SearchFilters["sortBy"]) : undefined;
+  const sortBy =
+    typeof searchParams.sortBy === "string"
+      ? (searchParams.sortBy as SearchFilters["sortBy"])
+      : undefined;
 
   const filters: SearchFilters = {
     query,
@@ -52,66 +54,119 @@ export default async function HomePage({ searchParams }: PageProps) {
 
   const initialListings = await MarketplaceService.getListings(filters);
 
+  const totalHeads = initialListings.reduce((sum, item) => sum + item.quantity, 0);
+  const vaccinatedCount = initialListings.filter((item) => item.is_vaccinated).length;
+  const uniqueProvinces = new Set(initialListings.map((item) => item.province)).size;
+
   return (
-    <div className="min-h-screen bg-[#f8faf8]">
-      {/* Minimalist, Warm Hero Section for Parents */}
-      <section className="bg-gradient-to-b from-emerald-900 via-emerald-950 to-slate-900 text-white pt-8 sm:pt-12 pb-14 sm:pb-16 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        <div className="max-w-4xl mx-auto text-center space-y-4 relative z-10">
-          {/* Gentle Pill */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs sm:text-sm font-bold backdrop-blur-md">
-            <span>🐖 BaboyHub Pilipinas</span>
-            <span className="text-emerald-400">&bull;</span>
-            <span>Para sa Kabuhayan ng Pamilya</span>
-          </div>
+    <div className="min-h-screen bg-[#FAFAFA]">
+      {/* Asymmetric Editorial Split Hero */}
+      <section className="bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left 7 Cols: Value Proposition & Primary Actions */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-800 text-xs font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-brand-600" aria-hidden="true" />
+                <span>BaboyHub Pilipinas</span>
+                <span className="text-brand-300">/</span>
+                <span className="text-brand-700 font-medium">Diretso sa Kulungan</span>
+              </div>
 
-          {/* Headline */}
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight text-white">
-            Bili at Benta ng <span className="text-emerald-300">Baboy at Biik</span> Diretso sa Kulungan
-          </h1>
+              <div className="space-y-3">
+                <h1 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-[-0.025em] leading-[1.12] text-slate-900">
+                  Bili at benta ng <span className="text-brand-700">baboy at biik</span> diretso sa hog raiser.
+                </h1>
+                <p className="text-slate-600 text-base leading-relaxed max-w-2xl">
+                  Madaling makipag-ugnayan sa mga subok na nag-aalaga ng baboy sa inyong probinsya. Walang ahente at walang komisyon—direktang tawag o SMS.
+                </p>
+              </div>
 
-          {/* Subtitle */}
-          <p className="text-emerald-100/90 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto font-normal">
-            Madaling makipag-ugnayan sa kapwa nag-aalaga ng baboy sa inyong probinsya. Walang ahente, walang komisyon — tawag o text lang!
-          </p>
+              {/* Action Hierarchy: Primary + Secondary */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                <a
+                  href="#listings"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold transition-colors duration-150"
+                >
+                  <Search className="w-4 h-4" aria-hidden="true" />
+                  <span>Maghanap ng Baboy</span>
+                </a>
+                <Link
+                  href="/dashboard/listings/new"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold border border-slate-300 hover:border-slate-400 transition-colors duration-150"
+                >
+                  <Plus className="w-4 h-4 text-brand-700" aria-hidden="true" />
+                  <span>Mag-post ng Baboy (Libre)</span>
+                </Link>
+              </div>
 
-          {/* Simple Two-Action Buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <a
-              href="#listings"
-              className="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-900/40 transition-all"
-            >
-              <Search className="w-4 h-4" />
-              <span>Maghanap ng Baboy</span>
-            </a>
-            <Link
-              href="/dashboard/listings/new"
-              className="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-bold text-sm sm:text-base border border-white/20 backdrop-blur-md transition-all"
-            >
-              <PlusCircle className="w-4 h-4 text-emerald-300" />
-              <span>Mag-post ng Baboy (Libre)</span>
-            </Link>
-          </div>
+              {/* Restrained Trust Metadata */}
+              <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0" aria-hidden="true" />
+                  Diretso sa kulungan
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-brand-600 shrink-0" aria-hidden="true" />
+                  May tala ng bakuna
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <PhoneCall className="w-4 h-4 text-brand-600 shrink-0" aria-hidden="true" />
+                  Direktang tawag o text
+                </span>
+              </div>
+            </div>
 
-          {/* 3 Simple Peace-of-Mind Badges */}
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-6 text-xs sm:text-sm text-emerald-200/90 font-semibold">
-            <span className="flex items-center gap-1.5">
-              <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-              Diretso sa Kulungan
-            </span>
-            <span className="flex items-center gap-1.5">
-              <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-              Malulusog at May Bakuna
-            </span>
-            <span className="flex items-center gap-1.5">
-              <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-              Direktang Tawag o SMS
-            </span>
+            {/* Right 5 Cols: Purposeful Bento Market Snapshot */}
+            <div className="lg:col-span-5">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="col-span-2 bg-[#FAFAFA] border border-slate-200 rounded-2xl p-6 flex items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <span className="text-xs font-medium text-slate-500 block">
+                      Available na Ulo (Live Inventory)
+                    </span>
+                    <p className="font-display text-3xl font-bold text-slate-900 tabular-nums tracking-[-0.02em]">
+                      {totalHeads.toLocaleString("en-PH")} <span className="text-base font-medium text-slate-500">heads</span>
+                    </p>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-md bg-brand-50 border border-brand-200 text-brand-800 text-xs font-semibold tabular-nums shrink-0">
+                    {initialListings.length} active posts
+                  </span>
+                </div>
+
+                <div className="bg-[#FAFAFA] border border-slate-200 rounded-2xl p-5 space-y-1.5">
+                  <span className="text-xs font-medium text-slate-500 block">
+                    May Bakuna
+                  </span>
+                  <p className="font-display text-2xl font-bold text-slate-900 tabular-nums">
+                    {vaccinatedCount}
+                    <span className="text-sm font-medium text-slate-400">/{initialListings.length}</span>
+                  </p>
+                  <p className="text-xs text-slate-500">Kumpleto sa health record</p>
+                </div>
+
+                <div className="bg-[#FAFAFA] border border-slate-200 rounded-2xl p-5 space-y-1.5">
+                  <span className="text-xs font-medium text-slate-500 flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 text-brand-700" aria-hidden="true" />
+                    Saklaw na Lugar
+                  </span>
+                  <p className="font-display text-2xl font-bold text-slate-900 tabular-nums">
+                    {uniqueProvinces}
+                    <span className="text-sm font-medium text-slate-500 ml-1">probinsya</span>
+                  </p>
+                  <p className="text-xs text-slate-500">Luzon, Visayas, Mindanao</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Main Marketplace Feed Area */}
-      <section id="listings" className="max-w-6xl mx-auto px-4 sm:px-6 -mt-6 relative z-20 pb-32 sm:pb-24">
+      {/* Main Marketplace Feed Section */}
+      <section
+        id="listings"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 pb-24"
+      >
         <Suspense fallback={<FeedGridSkeleton count={6} />}>
           <MarketplaceFeed initialListings={initialListings} initialFilters={filters} />
         </Suspense>

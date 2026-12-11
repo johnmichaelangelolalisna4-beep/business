@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Lock, Mail, User, Phone, MapPin, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -20,28 +20,41 @@ export default function RegisterPage() {
     router.push("/dashboard");
   };
 
+  const inputClass =
+    "w-full h-11 px-3.5 text-sm bg-[#FAFAFA] hover:bg-slate-100/70 focus:bg-white border border-slate-200 rounded-lg focus:border-brand-700 focus:ring-0 text-slate-900 placeholder:text-slate-400 transition-colors duration-150";
+
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 py-12">
-      <div className="max-w-lg w-full bg-white rounded-3xl p-8 border border-slate-200 shadow-card space-y-6">
-        <div className="text-center space-y-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons/icon-192x192.png" alt="BaboyHub" className="w-14 h-14 mx-auto rounded-2xl shadow-md" />
-          <h1 className="text-2xl font-black text-slate-900">Gumawa ng BaboyHub Account</h1>
-          <p className="text-xs text-slate-500">
-            Maging bahagi ng pinakamalaking komunidad ng hog raisers at buyers sa Pilipinas.
+    <div className="min-h-[85vh] bg-[#FAFAFA] flex items-center justify-center p-4 py-10 sm:py-14">
+      <div className="max-w-lg w-full bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 space-y-6">
+        <div className="space-y-2">
+          <div className="w-11 h-11 rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/icons/icon-192x192.png"
+              alt="BaboyHub"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <h1 className="font-display text-2xl font-bold text-slate-900 tracking-[-0.02em]">
+            Gumawa ng BaboyHub Account
+          </h1>
+          <p className="text-sm text-slate-500">
+            Maging bahagi ng direktang komunidad ng hog raisers at mamimili sa Pilipinas.
           </p>
         </div>
 
-        <form onSubmit={handleRegister} className="space-y-4 text-xs sm:text-sm">
+        <form onSubmit={handleRegister} className="space-y-4">
           {/* Role Choice */}
           <div>
-            <label className="block font-bold text-slate-700 mb-1.5">Ikaw ba ay:</label>
-            <div className="grid grid-cols-2 gap-3">
+            <span className="block text-sm font-semibold text-slate-800 mb-1.5">
+              Ikaw ba ay:
+            </span>
+            <div className="grid grid-cols-2 gap-2.5">
               <label
-                className={`p-3 rounded-xl border text-center font-bold cursor-pointer transition ${
+                className={`min-h-[44px] px-3 py-2.5 rounded-lg border flex items-center justify-center text-sm font-semibold cursor-pointer transition-colors duration-150 ${
                   role === "seller"
-                    ? "border-brand-600 bg-brand-50 text-brand-800"
-                    : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    ? "border-brand-700 bg-brand-50 text-brand-800"
+                    : "border-slate-200 bg-[#FAFAFA] text-slate-600 hover:bg-slate-100"
                 }`}
               >
                 <input
@@ -50,16 +63,16 @@ export default function RegisterPage() {
                   value="seller"
                   checked={role === "seller"}
                   onChange={() => setRole("seller")}
-                  className="hidden"
+                  className="sr-only"
                 />
-                <span>Nagtitinda / Hog Raiser</span>
+                <span>Hog Raiser / Seller</span>
               </label>
 
               <label
-                className={`p-3 rounded-xl border text-center font-bold cursor-pointer transition ${
+                className={`min-h-[44px] px-3 py-2.5 rounded-lg border flex items-center justify-center text-sm font-semibold cursor-pointer transition-colors duration-150 ${
                   role === "buyer"
-                    ? "border-brand-600 bg-brand-50 text-brand-800"
-                    : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    ? "border-brand-700 bg-brand-50 text-brand-800"
+                    : "border-slate-200 bg-[#FAFAFA] text-slate-600 hover:bg-slate-100"
                 }`}
               >
                 <input
@@ -68,102 +81,141 @@ export default function RegisterPage() {
                   value="buyer"
                   checked={role === "buyer"}
                   onChange={() => setRole("buyer")}
-                  className="hidden"
+                  className="sr-only"
                 />
                 <span>Mamimili / Buyer</span>
               </label>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block font-bold text-slate-700 mb-1">Buong Pangalan</label>
+              <label
+                htmlFor="reg-name"
+                className="block text-sm font-semibold text-slate-800 mb-1.5"
+              >
+                Buong Pangalan
+              </label>
               <input
+                id="reg-name"
                 type="text"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Hal. Cardo Santos"
-                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 outline-none"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block font-bold text-slate-700 mb-1">Cellphone Number</label>
+              <label
+                htmlFor="reg-phone"
+                className="block text-sm font-semibold text-slate-800 mb-1.5"
+              >
+                Cellphone Number
+              </label>
               <input
+                id="reg-phone"
                 type="tel"
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="0917 123 4567"
-                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 outline-none"
+                className={`${inputClass} tabular-nums`}
               />
             </div>
           </div>
 
           {role === "seller" && (
             <div>
-              <label className="block font-bold text-slate-700 mb-1">
+              <label
+                htmlFor="reg-farm"
+                className="block text-sm font-semibold text-slate-800 mb-1.5"
+              >
                 Pangalan ng Farm o Kulungan
               </label>
               <input
+                id="reg-farm"
                 type="text"
                 value={farmName}
                 onChange={(e) => setFarmName(e.target.value)}
                 placeholder="Hal. Santos Backyard Swine Farm"
-                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 outline-none"
+                className={inputClass}
               />
             </div>
           )}
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Lokasyon (Lungsod / Probinsya)</label>
+            <label
+              htmlFor="reg-location"
+              className="block text-sm font-semibold text-slate-800 mb-1.5"
+            >
+              Lokasyon (Lungsod / Probinsya)
+            </label>
             <input
+              id="reg-location"
               type="text"
               required
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="Hal. Lipa City, Batangas"
-              className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 outline-none"
+              className={inputClass}
             />
           </div>
 
-          <div>
-            <label className="block font-bold text-slate-700 mb-1">Email Address</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="sample@email.ph"
-              className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 outline-none"
-            />
-          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label
+                htmlFor="reg-email"
+                className="block text-sm font-semibold text-slate-800 mb-1.5"
+              >
+                Email Address
+              </label>
+              <input
+                id="reg-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="sample@email.ph"
+                className={inputClass}
+              />
+            </div>
 
-          <div>
-            <label className="block font-bold text-slate-700 mb-1">Password</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-brand-500 outline-none"
-            />
+            <div>
+              <label
+                htmlFor="reg-password"
+                className="block text-sm font-semibold text-slate-800 mb-1.5"
+              >
+                Password
+              </label>
+              <input
+                id="reg-password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className={inputClass}
+              />
+            </div>
           </div>
 
           <button
             type="submit"
-            className="w-full flex items-center justify-center gap-2 py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl transition shadow-md shadow-brand-600/20 active:scale-98 text-xs sm:text-sm mt-2"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold rounded-lg transition-colors duration-150 mt-2"
           >
             <span>Gumawa ng Account</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </form>
 
-        <p className="text-center text-xs text-slate-500">
+        <p className="text-center text-sm text-slate-500 pt-2 border-t border-slate-100">
           May account ka na?{" "}
-          <Link href="/auth/login" className="text-brand-700 font-bold hover:underline">
+          <Link
+            href="/auth/login"
+            className="text-brand-700 font-semibold hover:underline"
+          >
             Mag-login dito
           </Link>
         </p>

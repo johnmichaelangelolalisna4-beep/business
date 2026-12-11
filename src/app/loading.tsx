@@ -1,21 +1,30 @@
-import { FeedGridSkeleton } from "@/components/marketplace/ListingSkeletons";
+import { FeedGridSkeleton, MinimalFilterBarSkeleton } from "@/components/marketplace/ListingSkeletons";
 
 export default function RootLoading() {
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Hero skeleton placeholder */}
-      <div className="bg-slate-900 text-white py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto space-y-4">
-          <div className="h-6 w-64 bg-slate-800 rounded-full animate-pulse" />
-          <div className="h-10 w-96 max-w-full bg-slate-800 rounded-xl animate-pulse" />
-          <div className="h-4 w-80 max-w-full bg-slate-800 rounded-md animate-pulse" />
+    <div className="min-h-screen bg-[#FAFAFA]">
+      <div className="bg-white border-b border-slate-200 py-10 sm:py-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 animate-pulse">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="h-6 w-48 bg-slate-200 rounded-full" />
+            <div className="h-12 w-full max-w-xl bg-slate-200 rounded-lg" />
+            <div className="h-5 w-3/4 bg-slate-100 rounded-md" />
+            <div className="flex gap-3 pt-2">
+              <div className="h-11 w-40 bg-slate-200 rounded-lg" />
+              <div className="h-11 w-44 bg-slate-100 rounded-lg" />
+            </div>
+          </div>
+          <div className="lg:col-span-5 grid grid-cols-2 gap-3">
+            <div className="col-span-2 h-24 bg-slate-100 rounded-2xl border border-slate-200" />
+            <div className="h-24 bg-slate-100 rounded-2xl border border-slate-200" />
+            <div className="h-24 bg-slate-100 rounded-2xl border border-slate-200" />
+          </div>
         </div>
       </div>
 
-      {/* Main Grid skeleton */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-20 pb-20">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm mb-6 h-14 animate-pulse" />
-        <FeedGridSkeleton count={8} />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <MinimalFilterBarSkeleton />
+        <FeedGridSkeleton count={6} />
       </div>
     </div>
   );

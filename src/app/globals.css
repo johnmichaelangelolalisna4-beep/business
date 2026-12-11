@@ -3,32 +3,67 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 15, 23, 42;
-  --background-start-rgb: 248, 250, 252;
-  --background-end-rgb: 241, 245, 249;
+  --surface-canvas: #fafafa;
+  --surface-elevated: #ffffff;
+  --surface-dark: #0f172a;
+  --border-subtle: #e2e8f0;
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
+  --accent-primary: #047857;
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: #f8fafc;
-  min-height: 100vh;
-  -webkit-tap-highlight-color: transparent;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    color: var(--ink-primary);
+    background-color: var(--surface-canvas);
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-plus-jakarta), var(--font-inter), system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  /* Accessible, consistent focus ring across interactive controls */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #047857;
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 /* Mobile safe area */
 .safe-area-bottom {
-  padding-bottom: env(safe-area-inset-bottom, 0.75rem);
+  padding-bottom: env(safe-area-inset-bottom, 0.5rem);
 }
 
-/* Custom modern scrollbars */
+/* Subtle, restrained scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #fafafa;
 }
 
 ::-webkit-scrollbar-thumb {

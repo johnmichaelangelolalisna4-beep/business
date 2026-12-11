@@ -1,7 +1,16 @@
 "use client";
 
 import { MAJOR_PROVINCES, SearchFilters } from "@/lib/types";
-import { ChevronDown, RotateCcw, MapPin, Sparkles } from "lucide-react";
+import {
+  ChevronDown,
+  RotateCcw,
+  MapPin,
+  LayoutGrid,
+  Sprout,
+  Scale,
+  Award,
+  ArrowUpDown,
+} from "lucide-react";
 
 interface FilterBarProps {
   filters: SearchFilters;
@@ -10,10 +19,10 @@ interface FilterBarProps {
 }
 
 const SIMPLE_CATEGORIES = [
-  { id: "all", label: "Lahat", sublabel: "Lahat ng baboy", emoji: "🐖" },
-  { id: "piglet", label: "Biik", sublabel: "Pang-alaga", emoji: "🐷" },
-  { id: "fattener", label: "Pang-katay", sublabel: "Lechon at karne", emoji: "🥩" },
-  { id: "breeder", label: "Palahian", sublabel: "Inahin at barako", emoji: "🏆" },
+  { id: "all", label: "Lahat", sublabel: "Lahat ng baboy", icon: LayoutGrid },
+  { id: "piglet", label: "Biik", sublabel: "Pang-alaga", icon: Sprout },
+  { id: "fattener", label: "Pang-katay", sublabel: "Lechon at karne", icon: Scale },
+  { id: "breeder", label: "Palahian", sublabel: "Inahin at barako", icon: Award },
 ];
 
 export function FilterBar({ filters, onFilterChange, totalResults }: FilterBarProps) {
@@ -33,38 +42,72 @@ export function FilterBar({ filters, onFilterChange, totalResults }: FilterBarPr
     });
   };
 
+  const handleSortSelect = (sortBy: string) => {
+    onFilterChange({
+      ...filters,
+      sortBy: sortBy === "newest" ? undefined : (sortBy as SearchFilters["sortBy"]),
+    });
+  };
+
   const handleReset = () => {
     onFilterChange({});
   };
 
-  const hasFilter = Boolean(filters.category || (filters.province && filters.province !== "All Provinces") || filters.query);
+  const hasFilter = Boolean(
+    filters.category ||
+      (filters.province && filters.province !== "All Provinces") ||
+      filters.query ||
+      (filters.sortBy && filters.sortBy !== "newest")
+  );
 
   return (
-    <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-soft space-y-4">
-      {/* 4 Simple Category Tabs for Parents */}
-      <div>
-        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-          Pumili ng Uri ng Baboy:
-        </label>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+    <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 space-y-5">
+      {/* Category Selector */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Uri ng Baboy
+          </span>
+          <span className="text-xs font-medium text-slate-500 tabular-nums">
+            <strong className="font-semibold text-slate-900">{totalResults}</strong>{" "}
+            {totalResults === 1 ? "post" : "posts"}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
           {SIMPLE_CATEGORIES.map((cat) => {
+            const Icon = cat.icon;
             const isSelected = currentCategory === cat.id;
             return (
               <button
                 key={cat.id}
+                type="button"
                 onClick={() => handleCategorySelect(cat.id)}
-                className={`p-3 sm:p-3.5 rounded-2xl flex items-center gap-3 text-left transition-all duration-200 border ${
+                aria-pressed={isSelected}
+                className={`min-h-[52px] px-4 py-3 rounded-xl flex items-center gap-3 text-left border transition-colors duration-150 ${
                   isSelected
-                    ? "bg-emerald-700 text-white border-emerald-700 shadow-md shadow-emerald-700/20 ring-2 ring-emerald-500/20"
-                    : "bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200/80"
+                    ? "bg-brand-700 text-white border-brand-700"
+                    : "bg-[#FAFAFA] hover:bg-slate-100/80 text-slate-800 border-slate-200 hover:border-slate-300"
                 }`}
               >
-                <span className="text-2xl shrink-0">{cat.emoji}</span>
+                <div
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-150 ${
+                    isSelected
+                      ? "bg-white/15 text-white"
+                      : "bg-white border border-slate-200 text-slate-600"
+                  }`}
+                >
+                  <Icon className="w-4 h-4" aria-hidden="true" />
+                </div>
                 <div className="min-w-0">
-                  <div className="font-extrabold text-sm sm:text-base leading-tight truncate">
+                  <div className="font-semibold text-sm leading-tight truncate">
                     {cat.label}
                   </div>
-                  <div className={`text-[11px] font-medium truncate ${isSelected ? "text-emerald-100" : "text-slate-400"}`}>
+                  <div
+                    className={`text-xs truncate mt-0.5 ${
+                      isSelected ? "text-emerald-100" : "text-slate-500"
+                    }`}
+                  >
                     {cat.sublabel}
                   </div>
                 </div>
@@ -74,42 +117,76 @@ export function FilterBar({ filters, onFilterChange, totalResults }: FilterBarPr
         </div>
       </div>
 
-      {/* Province Picker & Results Count in One Clean Row */}
-      <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-        {/* Province Picker */}
-        <div className="flex items-center gap-2 flex-1 min-w-[240px] max-w-sm relative">
-          <MapPin className="w-4 h-4 text-emerald-700 absolute left-3.5 top-3.5 pointer-events-none" />
-          <select
-            value={filters.province || "All Provinces"}
-            onChange={(e) => handleProvinceSelect(e.target.value)}
-            className="w-full appearance-none text-xs sm:text-sm font-bold bg-slate-50 hover:bg-slate-100 border border-slate-200/90 rounded-2xl pl-10 pr-9 py-2.5 text-slate-800 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition cursor-pointer"
-          >
-            <option value="All Provinces">Lahat ng Probinsya (Luzon, Visayas, Mindanao)</option>
-            {MAJOR_PROVINCES.filter((p) => p !== "All Provinces").map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3.5 top-3.5 pointer-events-none" />
-        </div>
-
-        {/* Status / Reset */}
-        <div className="flex items-center gap-3">
-          <span className="text-xs sm:text-sm text-slate-500 font-semibold">
-            May <strong className="text-emerald-800 font-extrabold">{totalResults}</strong> baboy na nahanap
-          </span>
-
-          {hasFilter && (
-            <button
-              onClick={handleReset}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-bold transition"
+      {/* Location, Sort & Reset Controls */}
+      <div className="pt-4 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+          {/* Province Picker */}
+          <div className="relative flex-1 sm:max-w-xs">
+            <MapPin
+              className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <select
+              value={filters.province || "All Provinces"}
+              onChange={(e) => handleProvinceSelect(e.target.value)}
+              aria-label="Pumili ng Probinsya"
+              className="w-full h-11 appearance-none text-sm font-medium bg-[#FAFAFA] hover:bg-slate-100/70 border border-slate-200 rounded-lg pl-10 pr-9 text-slate-800 focus:bg-white focus:border-brand-700 focus:ring-0 transition-colors duration-150 cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>I-clear</span>
-            </button>
-          )}
+              <option value="All Provinces">Lahat ng Probinsya</option>
+              {MAJOR_PROVINCES.filter((p) => p !== "All Provinces").map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+          </div>
+
+          {/* Sort Picker */}
+          <div className="relative sm:w-52">
+            <ArrowUpDown
+              className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <select
+              value={filters.sortBy || "newest"}
+              onChange={(e) => handleSortSelect(e.target.value)}
+              aria-label="Ayusin ang mga resulta"
+              className="w-full h-11 appearance-none text-sm font-medium bg-[#FAFAFA] hover:bg-slate-100/70 border border-slate-200 rounded-lg pl-10 pr-9 text-slate-800 focus:bg-white focus:border-brand-700 focus:ring-0 transition-colors duration-150 cursor-pointer"
+            >
+              <option value="newest">Pinakabago</option>
+              <option value="price_asc">Presyo: Mababa pataas</option>
+              <option value="price_desc">Presyo: Mataas pababa</option>
+              <option value="weight_desc">Pinakamabigat</option>
+            </select>
+            <ChevronDown
+              className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+          </div>
         </div>
+
+        {/* Active Query Badge / Reset */}
+        {hasFilter && (
+          <div className="flex items-center justify-between sm:justify-end gap-2">
+            {filters.query && (
+              <span className="text-xs font-medium text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-1.5 rounded-md truncate max-w-[180px]">
+                Hanap: &ldquo;{filters.query}&rdquo;
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={handleReset}
+              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 text-xs font-semibold border border-slate-200 transition-colors duration-150 shrink-0"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>I-clear ang filter</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

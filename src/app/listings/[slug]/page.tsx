@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { MarketplaceService } from "@/lib/data/marketplace-service";
-import { formatCurrency, formatWeight, timeAgo } from "@/lib/utils";
+import { formatCurrency, formatWeight } from "@/lib/utils";
 import { ListingGallery } from "@/components/marketplace/ListingGallery";
 import { ListingCard } from "@/components/marketplace/ListingCard";
 import { FeedGridSkeleton } from "@/components/marketplace/ListingSkeletons";
@@ -11,26 +11,19 @@ import { ContactModalTrigger } from "./ContactModalTrigger";
 import { ReportModalTrigger } from "./ReportModalTrigger";
 import {
   MapPin,
-  Calendar,
-  Scale,
   ShieldCheck,
   CheckCircle2,
-  AlertTriangle,
-  Heart,
-  Share2,
   ChevronRight,
-  Info,
   Syringe,
   Layers,
-  Sparkles,
   Phone,
+  ArrowRight,
 } from "lucide-react";
 
 interface PageProps {
   params: { slug: string };
 }
 
-// Dynamic SEO Metadata per listing
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const listing = await MarketplaceService.getListingByIdOrSlug(params.slug);
   if (!listing) {
@@ -47,7 +40,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     listing.age_weeks
   } linggo. ${listing.description.slice(0, 150)}...`;
 
-  const primaryImage = listing.images[0] || "https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=1200&q=80";
+  const primaryImage =
+    listing.images[0] ||
+    "https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=1200&q=80";
 
   return {
     title,
@@ -90,7 +85,6 @@ export default async function ListingDetailPage({ params }: PageProps) {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://baboyhub.ph";
   const canonicalUrl = `${siteUrl}/listings/${listing.slug}`;
 
-  // 1. Schema.org Product / Offer Structured Data
   const productJsonLd = {
     "@context": "https://schema.org/",
     "@type": "Product",
@@ -117,7 +111,6 @@ export default async function ListingDetailPage({ params }: PageProps) {
     },
   };
 
-  // 2. Schema.org BreadcrumbList Structured Data
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -143,9 +136,15 @@ export default async function ListingDetailPage({ params }: PageProps) {
     ],
   };
 
+  const statusBadge =
+    listing.status === "available"
+      ? "bg-brand-50 text-brand-800 border-brand-200"
+      : listing.status === "reserved"
+      ? "bg-amber-50 text-amber-800 border-amber-200"
+      : "bg-rose-50 text-rose-800 border-rose-200";
+
   return (
-    <div className="min-h-screen bg-slate-50 py-6 sm:py-10">
-      {/* Inject JSON-LD Schema */}
+    <div className="min-h-screen bg-[#FAFAFA] py-6 sm:py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
@@ -156,164 +155,194 @@ export default async function ListingDetailPage({ params }: PageProps) {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="mb-4 text-xs text-slate-500 flex items-center gap-1.5 flex-wrap">
-          <Link href="/" className="hover:text-brand-700 transition">
+        {/* Breadcrumb */}
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-6 text-xs font-medium text-slate-500 flex items-center gap-1.5 flex-wrap"
+        >
+          <Link href="/" className="hover:text-brand-700 transition-colors duration-150">
             Home
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
           <Link
             href={`/pigs-for-sale/${listing.province.toLowerCase().replace(/\s+/g, "-")}`}
-            className="hover:text-brand-700 transition"
+            className="hover:text-brand-700 transition-colors duration-150"
           >
             {listing.province}
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-          <span className="text-slate-900 font-medium truncate max-w-xs">{listing.title}</span>
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+          <span className="text-slate-900 truncate max-w-xs sm:max-w-md">{listing.title}</span>
         </nav>
 
-        {/* Main Content Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Left Column: Image Gallery & Description (7 cols) */}
+        {/* Main Asymmetric 12-Col Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left Column: Gallery, Specs, Location (7 cols) */}
           <div className="lg:col-span-7 space-y-6">
             <ListingGallery images={listing.images} title={listing.title} />
 
-            {/* Comprehensive Specifications Table */}
-            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Layers className="w-4 h-4 text-brand-600" />
-                Mga Detalye at Katangian ng Baboy (Specs)
-              </h2>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                  <span className="text-slate-400 block text-[11px]">Lahi (Breed)</span>
-                  <span className="font-bold text-slate-800 text-sm">{listing.breed}</span>
-                </div>
-                <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                  <span className="text-slate-400 block text-[11px]">Uri (Category)</span>
-                  <span className="font-bold text-slate-800 text-sm capitalize">{listing.category}</span>
-                </div>
-                <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                  <span className="text-slate-400 block text-[11px]">Timbang (Weight)</span>
-                  <span className="font-bold text-brand-700 text-sm">{formatWeight(listing.weight_kg)}</span>
-                </div>
-                <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                  <span className="text-slate-400 block text-[11px]">Edad (Age)</span>
-                  <span className="font-bold text-slate-800 text-sm">{listing.age_weeks} weeks</span>
-                </div>
-                <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                  <span className="text-slate-400 block text-[11px]">Dami (Available)</span>
-                  <span className="font-bold text-slate-800 text-sm">{listing.quantity} heads</span>
-                </div>
-                <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                  <span className="text-slate-400 block text-[11px]">Katayuan (Status)</span>
-                  <span className={`font-bold text-sm uppercase ${
-                    listing.status === "available" ? "text-emerald-600" : "text-amber-600"
-                  }`}>
-                    {listing.status}
-                  </span>
-                </div>
+            {/* Specifications Card */}
+            <section className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 space-y-6">
+              <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-brand-700" aria-hidden="true" />
+                  <span>Detalye at Katangian ng Baboy</span>
+                </h2>
+                <span
+                  className={`text-[11px] font-semibold uppercase px-2.5 py-1 rounded-md border ${statusBadge}`}
+                >
+                  {listing.status}
+                </span>
               </div>
 
-              {/* Health & Vaccination Banner */}
-              <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 flex items-start gap-3">
-                <Syringe className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                <div className="text-xs">
-                  <h4 className="font-bold text-emerald-950">Bakuna at Pangangalaga (Health Records)</h4>
-                  <p className="text-emerald-800 mt-0.5 leading-relaxed">
+              <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="bg-[#FAFAFA] p-3.5 rounded-xl border border-slate-200">
+                  <dt className="text-xs text-slate-500">Lahi (Breed)</dt>
+                  <dd className="font-semibold text-slate-900 text-sm mt-1">{listing.breed}</dd>
+                </div>
+                <div className="bg-[#FAFAFA] p-3.5 rounded-xl border border-slate-200">
+                  <dt className="text-xs text-slate-500">Uri (Category)</dt>
+                  <dd className="font-semibold text-slate-900 text-sm capitalize mt-1">
+                    {listing.category}
+                  </dd>
+                </div>
+                <div className="bg-[#FAFAFA] p-3.5 rounded-xl border border-slate-200">
+                  <dt className="text-xs text-slate-500">Timbang</dt>
+                  <dd className="font-semibold text-brand-700 text-sm tabular-nums mt-1">
+                    {formatWeight(listing.weight_kg)}
+                  </dd>
+                </div>
+                <div className="bg-[#FAFAFA] p-3.5 rounded-xl border border-slate-200">
+                  <dt className="text-xs text-slate-500">Edad</dt>
+                  <dd className="font-semibold text-slate-900 text-sm tabular-nums mt-1">
+                    {listing.age_weeks} weeks
+                  </dd>
+                </div>
+                <div className="bg-[#FAFAFA] p-3.5 rounded-xl border border-slate-200">
+                  <dt className="text-xs text-slate-500">Available Stock</dt>
+                  <dd className="font-semibold text-slate-900 text-sm tabular-nums mt-1">
+                    {listing.quantity} heads
+                  </dd>
+                </div>
+                <div className="bg-[#FAFAFA] p-3.5 rounded-xl border border-slate-200">
+                  <dt className="text-xs text-slate-500">Lokasyon</dt>
+                  <dd className="font-semibold text-slate-900 text-sm truncate mt-1">
+                    {listing.city}
+                  </dd>
+                </div>
+              </dl>
+
+              {/* Health & Vaccination Record */}
+              <div className="bg-brand-50/70 border border-brand-200 rounded-xl p-4 flex items-start gap-3">
+                <Syringe className="w-5 h-5 text-brand-700 shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="text-xs space-y-1">
+                  <h3 className="font-semibold text-brand-950 text-sm">
+                    Bakuna at Pangangalaga
+                  </h3>
+                  <p className="text-brand-900 leading-relaxed">
                     {listing.is_vaccinated
-                      ? `Kumpleto sa turok at deworming. Tala: ${listing.vaccine_details || "Iron shots, Hog Cholera, Dewormed"}.`
-                      : "Pakitanong sa nagtitinda ang kasalukuyang bakuna at gamot."}
+                      ? `Kumpleto sa turok at deworming. Tala: ${
+                          listing.vaccine_details || "Iron shots, Hog Cholera, Dewormed"
+                        }.`
+                      : "Pakitanong sa nagtitinda ang kasalukuyang tala ng bakuna at gamot."}
                   </p>
                 </div>
               </div>
 
-              {/* Full Description */}
-              <div className="pt-2">
-                <h3 className="text-sm font-bold text-slate-900 mb-2">Paliwanag mula sa Nagbebenta</h3>
+              {/* Description */}
+              <div className="space-y-2 pt-1">
+                <h3 className="text-sm font-bold text-slate-900">
+                  Paliwanag mula sa Nagbebenta
+                </h3>
                 <p className="text-slate-700 text-sm leading-relaxed whitespace-pre-line">
                   {listing.description}
                 </p>
               </div>
-            </div>
+            </section>
 
-            {/* Location & Biosecurity Advice */}
-            <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-3">
-              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-brand-600" />
-                Lokasyon ng Kulungan / Farm
-              </h2>
-              <p className="text-xs text-slate-600">
-                {listing.barangay ? `${listing.barangay}, ` : ""}
-                {listing.city}, {listing.province}
-              </p>
-
-              <div className="h-44 w-full bg-slate-100 rounded-2xl border border-slate-200 flex flex-col items-center justify-center text-center p-4">
-                <MapPin className="w-8 h-8 text-brand-600 mb-1 animate-bounce" />
-                <span className="text-xs font-bold text-slate-800">{listing.location}</span>
-                <span className="text-[11px] text-slate-500 mt-0.5">
-                  General location ipinapakita para sa biosecurity ng babuyan. Tawagan ang seller para sa eksaktong direksyon.
-                </span>
+            {/* Location & Biosecurity Area */}
+            <section className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 space-y-4">
+              <div className="space-y-1">
+                <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-brand-700" aria-hidden="true" />
+                  <span>Lokasyon ng Kulungan</span>
+                </h2>
+                <p className="text-sm text-slate-600">
+                  {listing.barangay ? `${listing.barangay}, ` : ""}
+                  {listing.city}, {listing.province}
+                </p>
               </div>
-            </div>
+
+              <div className="p-5 bg-[#FAFAFA] rounded-xl border border-slate-200 flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-lg bg-white border border-slate-200 text-brand-700 flex items-center justify-center shrink-0">
+                  <MapPin className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-slate-900">{listing.location}</p>
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    Pangkalahatang lokasyon lamang ang nakalathala para sa biosecurity ng babuyan. Direktang tawagan ang nagbebenta para sa eksaktong direksyon at schedule ng pagbisita.
+                  </p>
+                </div>
+              </div>
+            </section>
           </div>
 
-          {/* Right Column: Pricing & Seller Contact Card (5 cols) */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="sticky top-20 bg-white rounded-3xl p-6 border border-slate-200 shadow-card space-y-6">
-              {/* Price & Tag */}
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Presyo</span>
-                  {listing.negotiable ? (
-                    <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                      Negotiable (Pwede Tawaran)
-                    </span>
-                  ) : (
-                    <span className="text-xs text-slate-500 font-medium bg-slate-100 px-2 py-0.5 rounded-md">
-                      Fixed / Last Price
-                    </span>
-                  )}
+          {/* Right Column: Sticky Purchase & Seller Card (5 cols) */}
+          <aside className="lg:col-span-5">
+            <div className="lg:sticky lg:top-24 bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 space-y-6">
+              {/* Price Block */}
+              <div className="space-y-2 pb-5 border-b border-slate-200">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Presyo bawat ulo
+                  </span>
+                  <span
+                    className={`text-xs font-semibold px-2.5 py-0.5 rounded-md border ${
+                      listing.negotiable
+                        ? "text-brand-800 bg-brand-50 border-brand-200"
+                        : "text-slate-600 bg-slate-100 border-slate-200"
+                    }`}
+                  >
+                    {listing.negotiable ? "Negotiable" : "Fixed price"}
+                  </span>
                 </div>
-                <div className="mt-1 flex items-baseline gap-2">
-                  <span className="text-3xl sm:text-4xl font-black text-brand-800 tracking-tight">
+
+                <div className="flex items-baseline gap-2">
+                  <span className="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-[-0.025em] tabular-nums">
                     {formatCurrency(listing.price)}
                   </span>
-                  <span className="text-xs text-slate-400">bawat ulo (per head)</span>
+                  <span className="text-xs text-slate-500">/ head</span>
                 </div>
+
+                <h1 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug pt-1">
+                  {listing.title}
+                </h1>
               </div>
 
-              {/* Title */}
-              <h1 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
-                {listing.title}
-              </h1>
-
-              {/* Action Buttons: Call, Message, Contact Modal */}
-              <div className="space-y-3">
+              {/* Action Hierarchy */}
+              <div className="space-y-2.5">
                 <ContactModalTrigger listing={listing} />
 
-                <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="grid grid-cols-2 gap-2.5">
                   <a
                     href={`tel:${listing.seller?.phone?.replace(/[^0-9]/g, "") || "09178421928"}`}
-                    className="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold border border-slate-300 hover:border-slate-400 transition-colors duration-150"
                   >
-                    <Phone className="w-3.5 h-3.5 text-brand-700" />
-                    Direktang Tawag
+                    <Phone className="w-3.5 h-3.5 text-brand-700" aria-hidden="true" />
+                    <span>Direktang Tawag</span>
                   </a>
 
                   <ReportModalTrigger listing={listing} />
                 </div>
               </div>
 
-              {/* Seller Profile Box */}
-              <div className="pt-4 border-t border-slate-100 space-y-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              {/* Seller Profile Card */}
+              <div className="pt-5 border-t border-slate-200 space-y-3">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Tungkol sa Nagbebenta
-                </h3>
+                </h2>
 
-                <div className="flex items-center gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                  <div className="w-12 h-12 rounded-2xl bg-brand-200 text-brand-900 font-black text-base flex items-center justify-center shrink-0 border border-brand-300 overflow-hidden">
+                <div className="flex items-center gap-3.5 bg-[#FAFAFA] p-4 rounded-xl border border-slate-200">
+                  <div className="w-12 h-12 rounded-xl bg-slate-200 text-slate-800 font-bold text-base flex items-center justify-center shrink-0 border border-slate-300 overflow-hidden">
                     {listing.seller?.avatar_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -326,42 +355,47 @@ export default async function ListingDetailPage({ params }: PageProps) {
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1">
-                      <h4 className="text-sm font-bold text-slate-900 truncate">
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="text-sm font-bold text-slate-900 truncate">
                         {listing.seller?.full_name}
-                      </h4>
+                      </h3>
                       {listing.seller?.is_verified && (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <CheckCircle2
+                          className="w-4 h-4 text-brand-600 shrink-0"
+                          aria-label="Verified Raiser"
+                        />
                       )}
                     </div>
-                    <p className="text-xs text-slate-500 truncate">{listing.seller?.farm_name}</p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-600 truncate">
+                      {listing.seller?.farm_name}
+                    </p>
+                    <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
                       Miyembro mula {listing.seller?.created_at?.slice(0, 4) || "2023"}
                     </p>
                   </div>
                 </div>
               </div>
 
-              {/* Buyer Safety Tips */}
-              <div className="p-3.5 bg-amber-50/80 rounded-2xl border border-amber-200 text-[11px] text-amber-900 space-y-1">
-                <p className="font-bold flex items-center gap-1 text-amber-950">
-                  <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
-                  Paalala sa Pagbili (Buyer Biosecurity)
+              {/* Buyer Biosecurity Notice */}
+              <div className="p-4 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900 space-y-1">
+                <p className="font-semibold flex items-center gap-1.5 text-amber-950">
+                  <ShieldCheck className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
+                  <span>Paalala sa Pagbili (Biosecurity)</span>
                 </p>
-                <p className="leading-relaxed">
-                  Laging bisitahin at tingnan ang baboy bago magbayad. Humingi ng kopya ng Local Government / City Vet permit bago i-transport ang baboy sa ibang bayan.
+                <p className="leading-relaxed text-amber-900/90">
+                  Laging suriin nang personal ang baboy bago magbayad. Humingi ng kopya ng Local Government / City Vet permit bago i-transport sa ibang bayan.
                 </p>
               </div>
             </div>
-          </div>
+          </aside>
         </div>
 
-        {/* Similar / Related Listings (Streamed via React Suspense) */}
+        {/* Related Listings */}
         <Suspense
           fallback={
-            <div className="mt-16 pt-10 border-t border-slate-200 space-y-6">
-              <div className="h-6 w-64 bg-slate-200 rounded-md animate-pulse" />
-              <FeedGridSkeleton count={4} />
+            <div className="mt-14 pt-10 border-t border-slate-200 space-y-6">
+              <div className="h-6 w-64 bg-slate-200 rounded animate-pulse" />
+              <FeedGridSkeleton count={3} />
             </div>
           }
         >
@@ -396,29 +430,30 @@ async function RelatedListingsSection({
   }
 
   return (
-    <div className="mt-16 pt-10 border-t border-slate-200 space-y-6">
-      <div className="flex items-center justify-between">
+    <section className="mt-14 pt-10 border-t border-slate-200 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h2 className="text-xl font-black text-slate-900">
-            Iba Pang Baboy na Malapit o Katulad na Lahi
+          <h2 className="text-xl font-bold text-slate-900 tracking-[-0.02em]">
+            Iba pang baboy sa {province} o lahing {breed}
           </h2>
-          <p className="text-xs text-slate-500">
-            Kaugnay na post sa {province} o lahing {breed}
+          <p className="text-sm text-slate-500 mt-0.5">
+            Mga kaugnay na post mula sa mga lokal na hog raiser
           </p>
         </div>
         <Link
-          href={`/?province=${province}`}
-          className="text-xs font-bold text-brand-700 hover:text-brand-800"
+          href={`/?province=${encodeURIComponent(province)}`}
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800 transition-colors duration-150"
         >
-          Tingnan Lahat &rarr;
+          <span>Tingnan lahat</span>
+          <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {relatedListings.map((item) => (
           <ListingCard key={item.id} listing={item} />
         ))}
       </div>
-    </div>
+    </section>
   );
 }
